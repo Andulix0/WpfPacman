@@ -9,31 +9,31 @@ namespace WpfPacman
 {
     public class Game
     {
-        private const string levelFilePath = "level1.json";
-        private Level? level;
+        private const string level1FilePath = "level1.json";
+        private Level? level1;
 
         public void GameSetUp(Canvas canvas)
         {
             // načíst vstupní data
-            if (File.Exists(levelFilePath))
+            if (File.Exists(level1FilePath))
             {
-                string levelString = File.ReadAllText(levelFilePath);
-                level = JsonSerializer.Deserialize<Level>(levelString);
+                string level1String = File.ReadAllText(level1FilePath);
+                level1 = JsonSerializer.Deserialize<Level>(level1String);
             }
 
-            if (level is null)
-                throw new InvalidDataException($"The '{levelFilePath}' file is in incorrect format.");
+            if (level1 is null)
+                throw new InvalidDataException($"The '{level1FilePath}' file is in incorrect format.");
 
             // vytvořit zdi
-            foreach (var wall in level.Walls)
+            foreach (var wall in level1.Walls)
             {
                 Rectangle rectangle = new()
                 {
                     Tag = "wall",
                     Height = wall.Height,
                     Width = wall.Width,
-                    StrokeThickness = level.WallStrokeThickness,
-                    Stroke = GetBrush(level.WallColor)
+                    StrokeThickness = level1.WallStrokeThickness,
+                    Stroke = GetBrush(level1.WallColor)
                 };
                 canvas.Children.Add(rectangle);
                 Canvas.SetLeft(rectangle, wall.Left);
@@ -41,14 +41,14 @@ namespace WpfPacman
             }
 
             // vytvořit mince
-            foreach (var coin in level.Coins)
+            foreach (var coin in level1.Coins)
             {
                 Rectangle rectangle = new()
                 {
                     Tag = "coin",
-                    Height = level.CoinHeight,
-                    Width = level.CoinWidth,
-                    Fill = GetBrush(level.CoinColor)
+                    Height = level1.CoinHeight,
+                    Width = level1.CoinWidth,
+                    Fill = GetBrush(level1.CoinColor)
                 };
                 canvas.Children.Add(rectangle);
                 Canvas.SetLeft(rectangle, coin.Left);
@@ -56,13 +56,13 @@ namespace WpfPacman
             }
 
             // vytvořit duchy
-            foreach (var ghost in level.Ghosts)
+            foreach (var ghost in level1.Ghosts)
             {
                 Rectangle rectangle = new()
                 {
                     Tag = "ghost",
-                    Height = level.CharacterHeight,
-                    Width = level.CharacterWidth,
+                    Height = level1.CharacterHeight,
+                    Width = level1.CharacterWidth,
                     Fill = GetBrush(ghost.Color)
                 };
                 canvas.Children.Add(rectangle);

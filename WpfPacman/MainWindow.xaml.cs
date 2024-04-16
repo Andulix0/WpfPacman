@@ -28,7 +28,7 @@ namespace WpfPacman
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            Level level = new Level()
+            Level level1 = new Level()
             {
                 Walls =
                 [new Wall() { Height = 20, Width = 578, Left = 142, Top = 70 },
@@ -45,7 +45,7 @@ namespace WpfPacman
                     new Wall() { Height = 82, Width = 20, Left = 700, Top = 485 },
                     new Wall() { Height = 82, Width = 76, Left = 395, Top = 487 }
                 ],
-                WallColor = Color.Red,
+                WallColor = Color.Aqua,
                 WallStrokeThickness = 3,
                 Coins =
                 [new Coin() { Left = 204, Top = 134 },
@@ -150,8 +150,8 @@ namespace WpfPacman
                
             };
 
-            string jsonLevel = JsonSerializer.Serialize(level);
-            File.WriteAllText("level1.json", jsonLevel);
+            string jsonLevel1 = JsonSerializer.Serialize(level1);
+            File.WriteAllText("level1.json", jsonLevel1);
         }
 
         // zde pouze vytvářet instance tříd a volat metody - co nejméně kódu
