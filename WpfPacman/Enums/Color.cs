@@ -7,5 +7,6 @@
         Pink = 2,
         Aqua = 3,
         Gold = 4,
+        Yellow = 5,
     }
 }

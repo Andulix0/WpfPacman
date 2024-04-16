@@ -61,6 +61,7 @@ namespace WpfPacman
             }
 
             // vytvořit Pacmana
+           
 
         }
 
