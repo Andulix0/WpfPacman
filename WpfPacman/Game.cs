@@ -1,29 +1,77 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Windows.Shapes;
-using System.Linq;
-using System.Text;
+﻿using System.IO;
 using System.Text.Json;
-using System.Threading.Tasks;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace WpfPacman
 {
     public class Game
     {
+        private const string levelFilePath = "level1.json";
+        private Level? level;
+
         public void GameSetUp(Canvas canvas)
         {
-            //Level level = JsonSerializer.Deserialize()
-
-            Level level1 = new();
-
-            //walls
-            foreach (var wall in level1.Walls)
+            // načíst vstupní data
+            if (File.Exists(levelFilePath))
             {
-                Rectangle rectangle = new Rectangle() { Height = wall.Height, Width = wall.Width };
+                string levelString = File.ReadAllText(levelFilePath);
+                level = JsonSerializer.Deserialize<Level>(levelString);
+            }
+
+            if (level is null)
+                throw new InvalidDataException($"The '{levelFilePath}' file is in incorrect format.");
+
+            // vytvořit zdi
+            foreach (var wall in level.Walls)
+            {
+                Rectangle rectangle = new()
+                {
+                    Tag = "wall",
+                    Height = wall.Height,
+                    Width = wall.Width,
+                    StrokeThickness = level.WallStrokeThickness,
+                    Stroke = GetBrush(level.WallColor)
+                };
                 canvas.Children.Add(rectangle);
                 Canvas.SetLeft(rectangle, wall.Left);
+                Canvas.SetTop(rectangle, wall.Top);
             }
+
+            // vytvořit mince
+            foreach (var coin in level.Coins)
+            {
+                Rectangle rectangle = new()
+                {
+                    Tag = "coin",
+                    Height = level.CoinHeight,
+                    Width = level.CoinWidth,
+                    Fill = GetBrush(level.CoinColor)
+                };
+                canvas.Children.Add(rectangle);
+                Canvas.SetLeft(rectangle, coin.Left);
+                Canvas.SetTop(rectangle, coin.Top);
+            }
+
+            // vytvořit duchy
+            foreach (var ghost in level.Ghosts)
+            {
+
+            }
+
+            // vytvořit Pacmana
+
         }
+
+        private SolidColorBrush GetBrush(Enums.Color color)
+            => color switch
+            {
+                Enums.Color.Red => Brushes.Red,
+                Enums.Color.Orange => Brushes.Orange,
+                Enums.Color.Pink => Brushes.Pink,
+                Enums.Color.Aqua => Brushes.Aqua,
+                _ => Brushes.White
+            };
     }
 }
