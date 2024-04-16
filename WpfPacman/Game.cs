@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using WpfPacman.Objects;
 
 namespace WpfPacman
 {
@@ -57,7 +58,16 @@ namespace WpfPacman
             // vytvořit duchy
             foreach (var ghost in level.Ghosts)
             {
-
+                Rectangle rectangle = new()
+                {
+                    Tag = "ghost",
+                    Height = level.CharacterHeight,
+                    Width = level.CharacterWidth,
+                    Fill = GetBrush(ghost.Color)
+                };
+                canvas.Children.Add(rectangle);
+                Canvas.SetLeft(rectangle, ghost.Left);
+                Canvas.SetTop(rectangle, ghost.Top);
             }
 
             // vytvořit Pacmana
@@ -72,6 +82,8 @@ namespace WpfPacman
                 Enums.Color.Orange => Brushes.Orange,
                 Enums.Color.Pink => Brushes.Pink,
                 Enums.Color.Aqua => Brushes.Aqua,
+                Enums.Color.Yellow => Brushes.Yellow,
+                Enums.Color.Gold => Brushes.Gold,
                 _ => Brushes.White
             };
     }
