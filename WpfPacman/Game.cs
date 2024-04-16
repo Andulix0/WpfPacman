@@ -71,9 +71,22 @@ namespace WpfPacman
             }
 
             // vytvořit Pacmana
-           
+            if (level1.Pacman != null)
+            {
+                Rectangle rectangle1 = new()
+                {
+                    Height = level1.CharacterHeight,
+                    Width = level1.CharacterWidth,
+                    Fill = GetBrush(level1.Pacman.Color)
+                };
+                canvas.Children.Add(rectangle1);
+                Canvas.SetLeft(rectangle1, level1.Pacman.Left);
+                Canvas.SetTop(rectangle1, level1.Pacman.Top);
+            }
 
         }
+
+
 
         private SolidColorBrush GetBrush(Enums.Color color)
             => color switch

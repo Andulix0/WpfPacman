@@ -141,10 +141,8 @@ namespace WpfPacman
                 [new Character() { Color = Color.Orange, Left = 651, Top = 104 },
                  new Character() { Color = Color.Pink, Left = 173, Top = 404 },
                  new Character() { Color = Color.Red, Left = 173, Top = 29}
-                ],/*
-                Pacman =
-                [new Character() {Color = Color.Yellow, Left = 50, Top = 104  }
-                ],*/
+                ],
+                Pacman = new Character() { Color = Color.Yellow, Left = 50, Top = 104 },
                 CharacterHeight = 30,
                 CharacterWidth = 30,
                
@@ -153,6 +151,8 @@ namespace WpfPacman
             string jsonLevel1 = JsonSerializer.Serialize(level1);
             File.WriteAllText("level1.json", jsonLevel1);
         }
+
+        
 
         // zde pouze vytvářet instance tříd a volat metody - co nejméně kódu
     }
