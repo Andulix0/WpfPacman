@@ -1,9 +1,13 @@
 ﻿using System.IO;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using WpfPacman.Enums;
 using WpfPacman.Objects;
+using static System.Formats.Asn1.AsnWriter;
 
 namespace WpfPacman
 {
@@ -12,12 +16,12 @@ namespace WpfPacman
     /// </summary>
     public partial class MainWindow : Window
     {
-        private Game game;
+        private LevelBuilder game;
 
         public MainWindow()
         {
             InitializeComponent();
-            game = new Game();
+            game = new LevelBuilder();
             game.GameSetUp(MyCanvas);
         }
 
@@ -151,9 +155,168 @@ namespace WpfPacman
             string jsonLevel1 = JsonSerializer.Serialize(level1);
             File.WriteAllText("level1.json", jsonLevel1);
         }
-
-        
-
-        // zde pouze vytvářet instance tříd a volat metody - co nejméně kódu
+        public bool goLeft, goRight, goDown, goUp;
+        public bool noLeft, noRight, noDown, noUp;
+        public int speed = 8;
+        public int ghostSpeed = 10;
+        public int ghostMoveStep = 160;
+        public int currentGhostStep;
+        public int score = 0;
+        DispatcherTimer gameTimer = new DispatcherTimer();
+        public Rect pacmanHitBox;
+        private void GameLoop(object sender, EventArgs e)
+        {
+            // this is the game loop event, this event will control all of the movements, outcome, collision and score for the game
+            txtScore.Content = "Score: " + score; // show the scoreo to the txtscore label. 
+            // start moving the character in the movement directions
+            if (goRight)
+            {
+                // if go right boolean is true then move pac man to the right direction by adding the speed to the left 
+                Canvas.SetLeft(pacman, Canvas.GetLeft(pacman) + speed);
+            }
+            if (goLeft)
+            {
+                // if go left boolean is then move pac man to the left direction by deducting the speed from the left
+                Canvas.SetLeft(pacman, Canvas.GetLeft(pacman) - speed);
+            }
+            if (goUp)
+            {
+                // if go up boolean is true then deduct the speed integer from the top position of the pac man
+                Canvas.SetTop(pacman, Canvas.GetTop(pacman) - speed);
+            }
+            if (goDown)
+            {
+                // if go down boolean is true then add speed integer value to the pac man top position
+                Canvas.SetTop(pacman, Canvas.GetTop(pacman) + speed);
+            }
+            // end the movement 
+            // restrict the movement
+            if (goDown && Canvas.GetTop(pacman) + 80 > Application.Current.MainWindow.Height)
+            {
+                // if pac man is moving down the position of pac man is grater than the main window height then stop down movement
+                noDown = true;
+                goDown = false;
+            }
+            if (goUp && Canvas.GetTop(pacman) < 1)
+            {
+                // is pac man is moving and position of pac man is less than 1 then stop up movement
+                noUp = true;
+                goUp = false;
+            }
+            if (goLeft && Canvas.GetLeft(pacman) - 10 < 1)
+            {
+                // if pac man is moving left and pac man position is less than 1 then stop moving left
+                noLeft = true;
+                goLeft = false;
+            }
+            if (goRight && Canvas.GetLeft(pacman) + 70 > Application.Current.MainWindow.Width)
+            {
+                // if pac man is moving right and pac man position is greater than the main window then stop moving right
+                noRight = true;
+                goRight = false;
+            }
+            pacmanHitBox = new Rect(Canvas.GetLeft(pacman), Canvas.GetTop(pacman), pacman.Width, pacman.Height); // asssign the pac man hit box to the pac man rectangle
+            // below is the main game loop that will scan through all of the rectangles available inside of the game
+            foreach (var x in MyCanvas.Children.OfType<Rectangle>())
+            {
+                // loop through all of the rectangles inside of the game and identify them using the x variable
+                Rect hitBox = new Rect(Canvas.GetLeft(x), Canvas.GetTop(x), x.Width, x.Height); // create a new rect called hit box for all of the available rectangles inside of the game
+                // find the walls, if any of the rectangles inside of the game has the tag wall inside of it
+                if ((string)x.Tag == "wall")
+                {
+                    // check if we are colliding with the wall while moving left if true then stop the pac man movement
+                    if (goLeft == true && pacmanHitBox.IntersectsWith(hitBox))
+                    {
+                        Canvas.SetLeft(pacman, Canvas.GetLeft(pacman) + 10);
+                        noLeft = true;
+                        goLeft = false;
+                    }
+                    // check if we are colliding with the wall while moving right if true then stop the pac man movement
+                    if (goRight == true && pacmanHitBox.IntersectsWith(hitBox))
+                    {
+                        Canvas.SetLeft(pacman, Canvas.GetLeft(pacman) - 10);
+                        noRight = true;
+                        goRight = false;
+                    }
+                    // check if we are colliding with the wall while moving down if true then stop the pac man movement
+                    if (goDown == true && pacmanHitBox.IntersectsWith(hitBox))
+                    {
+                        Canvas.SetTop(pacman, Canvas.GetTop(pacman) - 10);
+                        noDown = true;
+                        goDown = false;
+                    }
+                    // check if we are colliding with the wall while moving up if true then stop the pac man movement
+                    if (goUp == true && pacmanHitBox.IntersectsWith(hitBox))
+                    {
+                        Canvas.SetTop(pacman, Canvas.GetTop(pacman) + 10);
+                        noUp = true;
+                        goUp = false;
+                    }
+                }
+                // check if the any of the rectangles has a coin tag inside of them
+                if ((string)x.Tag == "coin")
+                {
+                    // if pac man collides with any of the coin and coin is still visible to the screen
+                    if (pacmanHitBox.IntersectsWith(hitBox) && x.Visibility == Visibility.Visible)
+                    {
+                        // set the coin visiblity to hidden
+                        x.Visibility = Visibility.Hidden;
+                        // add 1 to the score
+                        score++;
+                    }
+                }
+                // if any rectangle has the tag ghost inside of it
+                if ((string)x.Tag == "ghost")
+                {
+                    // check if pac man collides with the ghost 
+                    if (pacmanHitBox.IntersectsWith(hitBox))
+                    {
+                        // if collision has happened, then end the game by calling the game over function and passing in the message
+                        GameOver("Ghosts got you, click ok to play again");
+                    }
+                    // if there is a rectangle called orange guy in the game
+                    if (x.Name.ToString() == "orangeGuy")
+                    {
+                        // move that rectangle to towards the left of the screen
+                        Canvas.SetLeft(x, Canvas.GetLeft(x) - ghostSpeed);
+                    }
+                    else
+                    {
+                        // other ones can move towards the right of the screen
+                        Canvas.SetLeft(x, Canvas.GetLeft(x) + ghostSpeed);
+                    }
+                    // reduce one from the current ghost step integer
+                    currentGhostStep--;
+                    // if the current ghost step integer goes below 1 
+                    if (currentGhostStep < 1)
+                    {
+                        // reset the current ghost step to the ghost move step value
+                        currentGhostStep = ghostMoveStep;
+                        // reverse the ghost speed integer
+                        ghostSpeed = -ghostSpeed;
+                    }
+                }
+            }
+            // if the player collected 85 coins in the game
+            if (score == 85)
+            {
+                // show game over function with the you win message
+                GameOver("You Win, you collected all of the coins");
+            }
+        }
+        private void GameOver(string message)
+        {
+            // inside the game over function we passing in a string to show the final message to the game
+            gameTimer.Stop(); // stop the game timer
+            MessageBox.Show(message, "The Pac Man Game WPF MOO ICT"); // show a mesage box with the message that is passed in this function
+            // when the player clicks ok on the message box
+            // restart the application
+            System.Diagnostics.Process.Start(Application.ResourceAssembly.Location);
+            Application.Current.Shutdown();
+        }
     }
+
+
+
+    // zde pouze vytvářet instance tříd a volat metody - co nejméně kódu
 }
