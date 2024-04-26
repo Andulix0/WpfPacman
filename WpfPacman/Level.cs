@@ -21,7 +21,9 @@ namespace WpfPacman
 
         // characters
         public List<Character> Ghosts { get; set; }
-        public Character Pacman { get; set; }
+        public int PacmanLeft {  get; set; }
+
+        public int PacmanTop { get; set; }
         public int CharacterWidth { get; set; }
         public int CharacterHeight { get; set; }
     }

@@ -4,7 +4,9 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Shapes;
 using WpfPacman.Enums;
 using WpfPacman.Objects;
 using static System.Formats.Asn1.AsnWriter;
@@ -22,139 +24,170 @@ namespace WpfPacman
         {
             InitializeComponent();
             game = new LevelBuilder();
-            game.GameSetUp(MyCanvas);
+            game.GameSetUp(MyCanvas, pacman);
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
-
-        }
-
-        private void Button_Click(object sender, RoutedEventArgs e)
-        {
-            Level level1 = new Level()
+            if (e.Key == Key.Left && noLeft == false)
             {
-                Walls =
-                [new Wall() { Height = 20, Width = 578, Left = 142, Top = 70 },
-                    new Wall() { Height = 20, Width = 402, Left = 231, Top = 159 },
-                    new Wall() { Height = 20, Width = 124, Left = 142, Top = 339 },
-                    new Wall() { Height = 20, Width = 124, Left = 142, Top = 467 },
-                    new Wall() { Height = 20, Width = 124, Left = 596, Top = 467 },
-                    new Wall() { Height = 20, Width = 124, Left = 596, Top = 339 },
-                    new Wall() { Height = 187, Width = 20, Left = 142, Top = 155 },
-                    new Wall() { Height = 187, Width = 20, Left = 700, Top = 155 },
-                    new Wall() { Height = 109, Width = 20, Left = 613, Top = 178 },
-                    new Wall() { Height = 109, Width = 20, Left = 231, Top = 178 },
-                    new Wall() { Height = 82, Width = 20, Left = 142, Top = 485 },
-                    new Wall() { Height = 82, Width = 20, Left = 700, Top = 485 },
-                    new Wall() { Height = 82, Width = 76, Left = 395, Top = 487 }
-                ],
-                WallColor = Color.Aqua,
-                WallStrokeThickness = 3,
-                Coins =
-                [new Coin() { Left = 204, Top = 134 },
-                    new Coin() { Left = 160, Top = 134 },
-                    new Coin() { Left = 278, Top = 134 },
-                    new Coin() { Left = 241, Top = 134 },
-                    new Coin() { Left = 378, Top = 134 },
-                    new Coin() { Left = 325, Top = 134 },
-                    new Coin() { Left = 482, Top = 134 },
-                    new Coin() { Left = 421, Top = 134 },
-                    new Coin() { Left = 266, Top = 248 },
-                    new Coin() { Left = 266, Top = 200 },
-                    new Coin() { Left = 298, Top = 248 },
-                    new Coin() { Left = 298, Top = 200 },
-                    new Coin() { Left = 325, Top = 248 },
-                    new Coin() { Left = 325, Top = 200 },
-                    new Coin() { Left = 357, Top = 248 },
-                    new Coin() { Left = 357, Top = 200 },
-                    new Coin() { Left = 383, Top = 248 },
-                    new Coin() { Left = 383, Top = 200 },
-                    new Coin() { Left = 410, Top = 248 },
-                    new Coin() { Left = 410, Top = 200 },
-                    new Coin() { Left = 437, Top = 248 },
-                    new Coin() { Left = 437, Top = 200 },
-                    new Coin() { Left = 469, Top = 248 },
-                    new Coin() { Left = 469, Top = 200 },
-                    new Coin() { Left = 497, Top = 248 },
-                    new Coin() { Left = 497, Top = 200 },
-                    new Coin() { Left = 529, Top = 248 },
-                    new Coin() { Left = 529, Top = 200 },
-                    new Coin() { Left = 556, Top = 248 },
-                    new Coin() { Left = 556, Top = 200 },
-                    new Coin() { Left = 588, Top = 248 },
-                    new Coin() { Left = 588, Top = 200 },
-                    new Coin() { Left = 187, Top = 49 },
-                    new Coin() { Left = 143, Top = 49 },
-                    new Coin() { Left = 261, Top = 49 },
-                    new Coin() { Left = 224, Top = 49 },
-                    new Coin() { Left = 361, Top = 49 },
-                    new Coin() { Left = 308, Top = 49 },
-                    new Coin() { Left = 465, Top = 49 },
-                    new Coin() { Left = 404, Top = 49 },
-                    new Coin() { Left = 557, Top = 49 },
-                    new Coin() { Left = 520, Top = 49 },
-                    new Coin() { Left = 657, Top = 49 },
-                    new Coin() { Left = 604, Top = 49 },
-                    new Coin() { Left = 700, Top = 49 },
-                    new Coin() { Left = 530, Top = 134 },
-                    new Coin() { Left = 634, Top = 134 },
-                    new Coin() { Left = 574, Top = 134 },
-                    new Coin() { Left = 187, Top = 404 },
-                    new Coin() { Left = 143, Top = 404 },
-                    new Coin() { Left = 261, Top = 404 },
-                    new Coin() { Left = 224, Top = 404 },
-                    new Coin() { Left = 361, Top = 404 },
-                    new Coin() { Left = 308, Top = 404 },
-                    new Coin() { Left = 465, Top = 404 },
-                    new Coin() { Left = 404, Top = 404 },
-                    new Coin() { Left = 557, Top = 404 },
-                    new Coin() { Left = 520, Top = 404 },
-                    new Coin() { Left = 657, Top = 404 },
-                    new Coin() { Left = 604, Top = 404 },
-                    new Coin() { Left = 700, Top = 404 },
-                    new Coin() { Left = 504, Top = 544 },
-                    new Coin() { Left = 504, Top = 510 },
-                    new Coin() { Left = 531, Top = 544 },
-                    new Coin() { Left = 531, Top = 510 },
-                    new Coin() { Left = 563, Top = 544 },
-                    new Coin() { Left = 563, Top = 510 },
-                    new Coin() { Left = 592, Top = 544 },
-                    new Coin() { Left = 592, Top = 510 },
-                    new Coin() { Left = 619, Top = 544 },
-                    new Coin() { Left = 619, Top = 510 },
-                    new Coin() { Left = 651, Top = 544 },
-                    new Coin() { Left = 651, Top = 510 },
-                    new Coin() { Left = 204, Top = 544 },
-                    new Coin() { Left = 204, Top = 510 },
-                    new Coin() { Left = 230, Top = 544 },
-                    new Coin() { Left = 230, Top = 510 },
-                    new Coin() { Left = 262, Top = 544 },
-                    new Coin() { Left = 262, Top = 510 },
-                    new Coin() { Left = 292, Top = 544 },
-                    new Coin() { Left = 292, Top = 510 },
-                    new Coin() { Left = 318, Top = 544 },
-                    new Coin() { Left = 318, Top = 510 },
-                    new Coin() { Left = 350, Top = 544 },
-                    new Coin() { Left = 350, Top = 510 }
-                ],
-                CoinColor = Color.Gold,
-                CoinHeight = 10,
-                CoinWidth = 10,
-                Ghosts =
-                [new Character() { Color = Color.Orange, Left = 651, Top = 104 },
-                 new Character() { Color = Color.Pink, Left = 173, Top = 404 },
-                 new Character() { Color = Color.Red, Left = 173, Top = 29}
-                ],
-                Pacman = new Character() { Color = Color.Yellow, Left = 50, Top = 104 },
-                CharacterHeight = 30,
-                CharacterWidth = 30,
-               
-            };
-
-            string jsonLevel1 = JsonSerializer.Serialize(level1);
-            File.WriteAllText("level1.json", jsonLevel1);
+                // if the left key is down and the boolean noLeft is set to false
+                goRight = goUp = goDown = false; // set rest of the direction booleans to false
+                noRight = noUp = noDown = false; // set rest of the restriction boolean to false
+                goLeft = true; // set go left true
+                pacman.RenderTransform = new RotateTransform(-180, pacman.Width / 2, pacman.Height / 2); // rotate the pac man image to face left
+            }
+            if (e.Key == Key.Right && noRight == false)
+            {
+                // if the right key pressed and no right boolean is false
+                noLeft = noUp = noDown = false; // set rest of the direction boolean to false
+                goLeft = goUp = goDown = false; // set rest of the restriction boolean to false
+                goRight = true; // set go right to true
+                pacman.RenderTransform = new RotateTransform(0, pacman.Width / 2, pacman.Height / 2); // rotate the pac man image to face right
+            }
+            if (e.Key == Key.Up && noUp == false)
+            {
+                // if the up key is pressed and no up is set to false
+                noRight = noDown = noLeft = false; // set rest of the direction boolean to false
+                goRight = goDown = goLeft = false; // set rest of the restriction boolean to false
+                goUp = true; // set go up to true
+                pacman.RenderTransform = new RotateTransform(-90, pacman.Width / 2, pacman.Height / 2); // rotate the pac man character to face up
+            }
+            if (e.Key == Key.Down && noDown == false)
+            {
+                // if the down key is press and the no down boolean is false
+                noUp = noLeft = noRight = false; // set rest of the direction boolean to false
+                goUp = goLeft = goRight = false; // set rest of the restriction boolean to false
+                goDown = true; // set go down to true
+                pacman.RenderTransform = new RotateTransform(90, pacman.Width / 2, pacman.Height / 2); // rotate the pac man character to face down
+            }
         }
+
+        //private void Button_Click(object sender, RoutedEventArgs e)
+        //{
+        //    Level level1 = new Level()
+        //    {
+        //        Walls =
+        //        [new Wall() { Height = 20, Width = 578, Left = 142, Top = 70 },
+        //            new Wall() { Height = 20, Width = 402, Left = 231, Top = 159 },
+        //            new Wall() { Height = 20, Width = 124, Left = 142, Top = 339 },
+        //            new Wall() { Height = 20, Width = 124, Left = 142, Top = 467 },
+        //            new Wall() { Height = 20, Width = 124, Left = 596, Top = 467 },
+        //            new Wall() { Height = 20, Width = 124, Left = 596, Top = 339 },
+        //            new Wall() { Height = 187, Width = 20, Left = 142, Top = 155 },
+        //            new Wall() { Height = 187, Width = 20, Left = 700, Top = 155 },
+        //            new Wall() { Height = 109, Width = 20, Left = 613, Top = 178 },
+        //            new Wall() { Height = 109, Width = 20, Left = 231, Top = 178 },
+        //            new Wall() { Height = 82, Width = 20, Left = 142, Top = 485 },
+        //            new Wall() { Height = 82, Width = 20, Left = 700, Top = 485 },
+        //            new Wall() { Height = 82, Width = 76, Left = 395, Top = 487 }
+        //        ],
+        //        WallColor = Enums.Color.Aqua,
+        //        WallStrokeThickness = 3,
+        //        Coins =
+        //        [new Coin() { Left = 204, Top = 134 },
+        //            new Coin() { Left = 160, Top = 134 },
+        //            new Coin() { Left = 278, Top = 134 },
+        //            new Coin() { Left = 241, Top = 134 },
+        //            new Coin() { Left = 378, Top = 134 },
+        //            new Coin() { Left = 325, Top = 134 },
+        //            new Coin() { Left = 482, Top = 134 },
+        //            new Coin() { Left = 421, Top = 134 },
+        //            new Coin() { Left = 266, Top = 248 },
+        //            new Coin() { Left = 266, Top = 200 },
+        //            new Coin() { Left = 298, Top = 248 },
+        //            new Coin() { Left = 298, Top = 200 },
+        //            new Coin() { Left = 325, Top = 248 },
+        //            new Coin() { Left = 325, Top = 200 },
+        //            new Coin() { Left = 357, Top = 248 },
+        //            new Coin() { Left = 357, Top = 200 },
+        //            new Coin() { Left = 383, Top = 248 },
+        //            new Coin() { Left = 383, Top = 200 },
+        //            new Coin() { Left = 410, Top = 248 },
+        //            new Coin() { Left = 410, Top = 200 },
+        //            new Coin() { Left = 437, Top = 248 },
+        //            new Coin() { Left = 437, Top = 200 },
+        //            new Coin() { Left = 469, Top = 248 },
+        //            new Coin() { Left = 469, Top = 200 },
+        //            new Coin() { Left = 497, Top = 248 },
+        //            new Coin() { Left = 497, Top = 200 },
+        //            new Coin() { Left = 529, Top = 248 },
+        //            new Coin() { Left = 529, Top = 200 },
+        //            new Coin() { Left = 556, Top = 248 },
+        //            new Coin() { Left = 556, Top = 200 },
+        //            new Coin() { Left = 588, Top = 248 },
+        //            new Coin() { Left = 588, Top = 200 },
+        //            new Coin() { Left = 187, Top = 49 },
+        //            new Coin() { Left = 143, Top = 49 },
+        //            new Coin() { Left = 261, Top = 49 },
+        //            new Coin() { Left = 224, Top = 49 },
+        //            new Coin() { Left = 361, Top = 49 },
+        //            new Coin() { Left = 308, Top = 49 },
+        //            new Coin() { Left = 465, Top = 49 },
+        //            new Coin() { Left = 404, Top = 49 },
+        //            new Coin() { Left = 557, Top = 49 },
+        //            new Coin() { Left = 520, Top = 49 },
+        //            new Coin() { Left = 657, Top = 49 },
+        //            new Coin() { Left = 604, Top = 49 },
+        //            new Coin() { Left = 700, Top = 49 },
+        //            new Coin() { Left = 530, Top = 134 },
+        //            new Coin() { Left = 634, Top = 134 },
+        //            new Coin() { Left = 574, Top = 134 },
+        //            new Coin() { Left = 187, Top = 404 },
+        //            new Coin() { Left = 143, Top = 404 },
+        //            new Coin() { Left = 261, Top = 404 },
+        //            new Coin() { Left = 224, Top = 404 },
+        //            new Coin() { Left = 361, Top = 404 },
+        //            new Coin() { Left = 308, Top = 404 },
+        //            new Coin() { Left = 465, Top = 404 },
+        //            new Coin() { Left = 404, Top = 404 },
+        //            new Coin() { Left = 557, Top = 404 },
+        //            new Coin() { Left = 520, Top = 404 },
+        //            new Coin() { Left = 657, Top = 404 },
+        //            new Coin() { Left = 604, Top = 404 },
+        //            new Coin() { Left = 700, Top = 404 },
+        //            new Coin() { Left = 504, Top = 544 },
+        //            new Coin() { Left = 504, Top = 510 },
+        //            new Coin() { Left = 531, Top = 544 },
+        //            new Coin() { Left = 531, Top = 510 },
+        //            new Coin() { Left = 563, Top = 544 },
+        //            new Coin() { Left = 563, Top = 510 },
+        //            new Coin() { Left = 592, Top = 544 },
+        //            new Coin() { Left = 592, Top = 510 },
+        //            new Coin() { Left = 619, Top = 544 },
+        //            new Coin() { Left = 619, Top = 510 },
+        //            new Coin() { Left = 651, Top = 544 },
+        //            new Coin() { Left = 651, Top = 510 },
+        //            new Coin() { Left = 204, Top = 544 },
+        //            new Coin() { Left = 204, Top = 510 },
+        //            new Coin() { Left = 230, Top = 544 },
+        //            new Coin() { Left = 230, Top = 510 },
+        //            new Coin() { Left = 262, Top = 544 },
+        //            new Coin() { Left = 262, Top = 510 },
+        //            new Coin() { Left = 292, Top = 544 },
+        //            new Coin() { Left = 292, Top = 510 },
+        //            new Coin() { Left = 318, Top = 544 },
+        //            new Coin() { Left = 318, Top = 510 },
+        //            new Coin() { Left = 350, Top = 544 },
+        //            new Coin() { Left = 350, Top = 510 }
+        //        ],
+        //        CoinColor = Enums.Color.Gold,
+        //        CoinHeight = 10,
+        //        CoinWidth = 10,
+        //        Ghosts =
+        //        [new Character() { Color = Enums.Color.Orange, Left = 651, Top = 104 },
+        //         new Character() { Color = Enums.Color.Pink, Left = 173, Top = 404 },
+        //         new Character() { Color = Enums.Color.Red, Left = 173, Top = 29}
+        //        ],
+               
+        //        CharacterHeight = 30,
+        //        CharacterWidth = 30,
+               
+        //    };
+
+        //    string jsonLevel1 = JsonSerializer.Serialize(level1);
+        //    File.WriteAllText("level1.json", jsonLevel1);
+        //}
         public bool goLeft, goRight, goDown, goUp;
         public bool noLeft, noRight, noDown, noUp;
         public int speed = 8;
@@ -164,7 +197,7 @@ namespace WpfPacman
         public int score = 0;
         DispatcherTimer gameTimer = new DispatcherTimer();
         public Rect pacmanHitBox;
-        private void GameLoop(object sender, EventArgs e)
+        private void GameLoop( object sender, EventArgs e)
         {
             // this is the game loop event, this event will control all of the movements, outcome, collision and score for the game
             txtScore.Content = "Score: " + score; // show the scoreo to the txtscore label. 

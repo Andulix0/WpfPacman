@@ -8,6 +8,7 @@
         Title="MainWindow" Height="600" Width="800" KeyDown="Window_KeyDown">
     <Grid>
         <Canvas Name="MyCanvas" Focusable="True" Background="Black"/>
-        <Button Height="30" Width="100" Content="Serialize" Click="Button_Click"/>
+        <Rectangle Name="pacman" Width="30" Height="30" Fill="Yellow" Canvas.Left="50" Canvas.Top="104" />
+        <Label FontSize="20" Name="txtScore" Foreground="White" Content="Score: 0" />
     </Grid>
 </Window>

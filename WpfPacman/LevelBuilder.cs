@@ -15,16 +15,7 @@ namespace WpfPacman
     {
         private const string level1FilePath = "level1.json";
         private Level? level1;
-        public bool goLeft, goRight, goDown, goUp;
-        public bool noLeft, noRight, noDown, noUp;
-        public int speed = 8;
-        public int ghostSpeed = 10; 
-        public int ghostMoveStep = 160; 
-        public int currentGhostStep; 
-        public int score = 0;
-        DispatcherTimer gameTimer = new DispatcherTimer();
-        public Rect pacmanHitBox;
-        public void GameSetUp(Canvas canvas)
+        public void GameSetUp(Canvas canvas, Rectangle pacman)
         {             
             // načíst vstupní data
             if (File.Exists(level1FilePath))
@@ -82,19 +73,11 @@ namespace WpfPacman
                 Canvas.SetTop(rectangle, ghost.Top);
             }
 
-            // vytvořit Pacmana
-            if (level1.Pacman != null)
-            {
-                Rectangle rectangle1 = new()
-                {
-                    Height = level1.CharacterHeight,
-                    Width = level1.CharacterWidth,
-                    Fill = GetBrush(level1.Pacman.Color)
-                };
-                canvas.Children.Add(rectangle1);
-                Canvas.SetLeft(rectangle1, level1.Pacman.Left);
-                Canvas.SetTop(rectangle1, level1.Pacman.Top);
-            }
+            
+                
+            Canvas.SetLeft(pacman, level1.PacmanLeft);
+            Canvas.SetTop(pacman, level1.PacmanTop);
+            
 
         }
        
