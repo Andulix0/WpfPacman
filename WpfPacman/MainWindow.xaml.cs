@@ -1,15 +1,13 @@
 ﻿using System.IO;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using WpfPacman.Enums;
+using System.Windows.Threading;
 using WpfPacman.Objects;
-using static System.Formats.Asn1.AsnWriter;
 
 namespace WpfPacman
 {
@@ -18,13 +16,14 @@ namespace WpfPacman
     /// </summary>
     public partial class MainWindow : Window
     {
-        private LevelBuilder game;
+        private readonly LevelBuilder levelBuilder;
 
         public MainWindow()
         {
             InitializeComponent();
-            game = new LevelBuilder();
-            game.GameSetUp(MyCanvas, pacman);
+            levelBuilder = new LevelBuilder();
+            levelBuilder.LevelSetUp(MyCanvas, pacman);
+            GameSetUp();
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
@@ -179,10 +178,11 @@ namespace WpfPacman
         //         new Character() { Color = Enums.Color.Pink, Left = 173, Top = 404 },
         //         new Character() { Color = Enums.Color.Red, Left = 173, Top = 29}
         //        ],
-               
+
         //        CharacterHeight = 30,
         //        CharacterWidth = 30,
-               
+        //        PacmanLeft = 50,
+        //        PacmanTop = 104
         //    };
 
         //    string jsonLevel1 = JsonSerializer.Serialize(level1);
@@ -195,9 +195,40 @@ namespace WpfPacman
         public int ghostMoveStep = 160;
         public int currentGhostStep;
         public int score = 0;
-        DispatcherTimer gameTimer = new DispatcherTimer();
+        private readonly DispatcherTimer gameTimer = new DispatcherTimer();
         public Rect pacmanHitBox;
-        private void GameLoop( object sender, EventArgs e)
+        private void GameSetUp()
+        {
+            // this function will run when the program loads
+            MyCanvas.Focus(); // set my canvas as the main focus for the program
+            gameTimer.Tick += GameLoop; // link the game loop event to the time tick
+            gameTimer.Interval = TimeSpan.FromMilliseconds(20); // set time to tick every 20 milliseconds
+            gameTimer.Start(); // start the time
+            currentGhostStep = ghostMoveStep; // set current ghost step to the ghost move step
+            // below pac man and the ghosts images are being imported from the images folder and then we are assigning the image brush to the rectangles
+            ImageBrush pacmanImage = new()
+            {
+                ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pacman.jpg"))
+            };
+            pacman.Fill = pacmanImage;
+
+            foreach (var canvasChild in MyCanvas.Children)
+            {
+                if (canvasChild is not Rectangle rectangle)
+                    continue;
+
+                if (rectangle.Tag is not null && ((string)rectangle.Tag).StartsWith("ghost"))
+                {
+                    string imageColor = ((string)rectangle.Tag)[6..];
+                    ImageBrush ghost = new()
+                    {
+                        ImageSource = new BitmapImage(new Uri($"pack://application:,,,/images/{imageColor}.jpg"))
+                    };
+                    rectangle.Fill = ghost;
+                }
+            }
+        }
+        private void GameLoop(object sender, EventArgs e)
         {
             // this is the game loop event, this event will control all of the movements, outcome, collision and score for the game
             txtScore.Content = "Score: " + score; // show the scoreo to the txtscore label. 
@@ -348,8 +379,4 @@ namespace WpfPacman
             Application.Current.Shutdown();
         }
     }
-
-
-
-    // zde pouze vytvářet instance tříd a volat metody - co nejméně kódu
 }

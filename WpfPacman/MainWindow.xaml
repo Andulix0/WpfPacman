@@ -7,8 +7,10 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="600" Width="800" KeyDown="Window_KeyDown">
     <Grid>
-        <Canvas Name="MyCanvas" Focusable="True" Background="Black"/>
-        <Rectangle Name="pacman" Width="30" Height="30" Fill="Yellow" Canvas.Left="50" Canvas.Top="104" />
-        <Label FontSize="20" Name="txtScore" Foreground="White" Content="Score: 0" />
+        <Canvas Name="MyCanvas" Focusable="True" Background="Black">
+            <Rectangle Name="pacman" Width="30" Height="30" Fill="Yellow" Canvas.Left="50" Canvas.Top="104" />
+            <Label FontSize="20" Name="txtScore" Foreground="White" Content="Score: 0" />
+        </Canvas>
+        <!--<Button Content="Serialize" Click="Button_Click" Width="100" Height="20"/>-->
     </Grid>
 </Window>

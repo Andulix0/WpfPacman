@@ -15,7 +15,7 @@ namespace WpfPacman
     {
         private const string level1FilePath = "level1.json";
         private Level? level1;
-        public void GameSetUp(Canvas canvas, Rectangle pacman)
+        public void LevelSetUp(Canvas canvas, Rectangle pacman)
         {             
             // načíst vstupní data
             if (File.Exists(level1FilePath))
@@ -63,7 +63,7 @@ namespace WpfPacman
             {
                 Rectangle rectangle = new()
                 {
-                    Tag = "ghost",
+                    Tag = $"ghost-{ghost.Color.ToString().ToLower()}",
                     Height = level1.CharacterHeight,
                     Width = level1.CharacterWidth,
                     Fill = GetBrush(ghost.Color)
