@@ -18,13 +18,36 @@ namespace WpfPacman
     /// </summary>
     public partial class MainWindow : Window
     {
-        private LevelBuilder game;
+        private LevelBuilder levelBuilder;
 
         public MainWindow()
         {
             InitializeComponent();
-            game = new LevelBuilder();
-            game.GameSetUp(MyCanvas, pacman);
+            levelBuilder = new LevelBuilder();
+            levelBuilder.LevelSetUp(MyCanvas, pacman);
+            GameSetUp();
+        }
+        private void GameSetUp()
+        {
+            // this function will run when the program loads
+            MyCanvas.Focus(); // set my canvas as the main focus for the program
+            gameTimer.Tick += GameLoop; // link the game loop event to the time tick
+            gameTimer.Interval = TimeSpan.FromMilliseconds(20); // set time to tick every 20 milliseconds
+            gameTimer.Start(); // start the time
+            currentGhostStep = ghostMoveStep; // set current ghost step to the ghost move step
+            // below pac man and the ghosts images are being imported from the images folder and then we are assigning the image brush to the rectangles
+            //ImageBrush pacmanImage = new ImageBrush();
+            //pacmanImage.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pacman.jpg"));
+            //pacman.Fill = pacmanImage;
+            //ImageBrush redGhost = new ImageBrush();
+            //redGhost.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/red.jpg"));
+            //redGuy.Fill = redGhost;
+            //ImageBrush orangeGhost = new ImageBrush();
+            //orangeGhost.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/orange.jpg"));
+            //orangeGuy.Fill = orangeGhost;
+            //ImageBrush pinkGhost = new ImageBrush();
+            //pinkGhost.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pink.jpg"));
+            //pinkGuy.Fill = pinkGhost;
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
