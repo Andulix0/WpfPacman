@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using WpfPacman.Enums;
 using WpfPacman.Objects;
 using static System.Formats.Asn1.AsnWriter;
+using System.Windows.Media.Imaging;
 
 namespace WpfPacman
 {
@@ -35,19 +36,27 @@ namespace WpfPacman
             gameTimer.Interval = TimeSpan.FromMilliseconds(20); // set time to tick every 20 milliseconds
             gameTimer.Start(); // start the time
             currentGhostStep = ghostMoveStep; // set current ghost step to the ghost move step
-            // below pac man and the ghosts images are being imported from the images folder and then we are assigning the image brush to the rectangles
-            //ImageBrush pacmanImage = new ImageBrush();
-            //pacmanImage.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pacman.jpg"));
-            //pacman.Fill = pacmanImage;
-            //ImageBrush redGhost = new ImageBrush();
-            //redGhost.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/red.jpg"));
-            //redGuy.Fill = redGhost;
-            //ImageBrush orangeGhost = new ImageBrush();
-            //orangeGhost.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/orange.jpg"));
-            //orangeGuy.Fill = orangeGhost;
-            //ImageBrush pinkGhost = new ImageBrush();
-            //pinkGhost.ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pink.jpg"));
-            //pinkGuy.Fill = pinkGhost;
+
+            ImageBrush pacmanImage = new()
+            {
+                ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pacman.jpg"))
+            };
+            pacman.Fill = pacmanImage;
+
+            foreach (var canvasChild in MyCanvas.Children)
+            {
+                if (canvasChild is not Rectangle rectangle)
+                    continue;
+
+                if (rectangle.Tag is not null && ((string)rectangle.Tag) == "ghost")
+                {
+                    ImageBrush ghost = new()
+                    {
+                        ImageSource = new BitmapImage(new Uri($"pack://application:,,,/images/{rectangle.Name}.jpg"))
+                    };
+                    rectangle.Fill = ghost;
+                }
+            }
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)

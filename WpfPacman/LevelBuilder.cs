@@ -63,6 +63,7 @@ namespace WpfPacman
             {
                 Rectangle rectangle = new()
                 {
+                    Name = ghost.Color.ToString().ToLower(),
                     Tag = "ghost",
                     Height = level1.CharacterHeight,
                     Width = level1.CharacterWidth,
