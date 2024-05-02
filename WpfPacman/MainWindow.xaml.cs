@@ -10,6 +10,9 @@ using System.Windows.Shapes;
 using WpfPacman.Enums;
 using WpfPacman.Objects;
 using static System.Formats.Asn1.AsnWriter;
+using System.Windows.Media.Imaging;
+using System.Reflection.Emit;
+using System.Runtime.InteropServices.JavaScript;
 
 namespace WpfPacman
 {
@@ -18,13 +21,72 @@ namespace WpfPacman
     /// </summary>
     public partial class MainWindow : Window
     {
-        private LevelBuilder game;
+        private LevelBuilder levelBuilder;
+        public bool goLeft, goRight, goDown, goUp;
+        public bool noLeft, noRight, noDown, noUp;
+        public int speed = 8;
+        public int ghostSpeed = 10;
+        public int ghostMoveStep = 160;
+        public int currentGhostStep;
+        public int score = 0;
+        private int levelNumber = 1;
+        private int numberOfCoins;
+        Rectangle pacman;
+        DispatcherTimer gameTimer = new DispatcherTimer();
+        public Rect pacmanHitBox;
 
         public MainWindow()
         {
             InitializeComponent();
-            game = new LevelBuilder();
-            game.GameSetUp(MyCanvas, pacman);
+            levelBuilder = new LevelBuilder();
+            NewLevel(30, 30, 30, 30);
+        }
+
+        private void NewLevel(int characterWidth, int characterHeight, int pacmanLeft, int pacmanTop)
+        {
+            MyCanvas.Children.Clear();
+            pacman = new()
+            {
+                Name = "pacman",
+                Height = characterHeight,
+                Width = characterWidth,
+                Fill = Brushes.Yellow
+            };
+            MyCanvas.Children.Add(pacman);
+            Canvas.SetLeft(pacman, pacmanLeft);
+            Canvas.SetTop(pacman, pacmanTop);
+            numberOfCoins = levelBuilder.LevelSetUp(MyCanvas, pacman, levelNumber);
+            GameSetUp();
+        }
+        private void GameSetUp()
+        {
+            // this function will run when the program loads
+            MyCanvas.Focus(); // set my canvas as the main focus for the program
+            gameTimer.Tick += GameLoop; // link the game loop event to the time tick
+            gameTimer.Interval = TimeSpan.FromMilliseconds(20); // set time to tick every 20 milliseconds
+            gameTimer.Start(); // start the time
+            currentGhostStep = ghostMoveStep; // set current ghost step to the ghost move step
+
+            ImageBrush pacmanImage = new()
+            {
+                ImageSource = new BitmapImage(new Uri("pack://application:,,,/images/pacman.jpg"))
+            };
+            pacman.Fill = pacmanImage;
+
+            foreach (var canvasChild in MyCanvas.Children)
+            {
+                if (canvasChild is not Rectangle rectangle)
+                    continue;
+
+                if (rectangle.Tag is not null && ((string)rectangle.Tag) == "ghost")
+                {
+                    ImageBrush ghost = new()
+                    {
+                        ImageSource = new BitmapImage(new Uri($"pack://application:,,,/images/{rectangle.Name}.jpg"))
+                    };
+                    rectangle.Fill = ghost;
+                }
+            }
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
@@ -188,15 +250,7 @@ namespace WpfPacman
         //    string jsonLevel1 = JsonSerializer.Serialize(level1);
         //    File.WriteAllText("level1.json", jsonLevel1);
         //}
-        public bool goLeft, goRight, goDown, goUp;
-        public bool noLeft, noRight, noDown, noUp;
-        public int speed = 8;
-        public int ghostSpeed = 10;
-        public int ghostMoveStep = 160;
-        public int currentGhostStep;
-        public int score = 0;
-        DispatcherTimer gameTimer = new DispatcherTimer();
-        public Rect pacmanHitBox;
+        
         private void GameLoop( object sender, EventArgs e)
         {
             // this is the game loop event, this event will control all of the movements, outcome, collision and score for the game
@@ -305,10 +359,10 @@ namespace WpfPacman
                     if (pacmanHitBox.IntersectsWith(hitBox))
                     {
                         // if collision has happened, then end the game by calling the game over function and passing in the message
-                        GameOver("Ghosts got you, click ok to play again");
+                        GameOver();
                     }
                     // if there is a rectangle called orange guy in the game
-                    if (x.Name.ToString() == "orangeGuy")
+                    if (x.Name.ToString() == "orange")
                     {
                         // move that rectangle to towards the left of the screen
                         Canvas.SetLeft(x, Canvas.GetLeft(x) - ghostSpeed);
@@ -331,17 +385,26 @@ namespace WpfPacman
                 }
             }
             // if the player collected 85 coins in the game
-            if (score == 85)
+            if (score == 5)
             {
                 // show game over function with the you win message
-                GameOver("You Win, you collected all of the coins");
+                LevelWin();
+                NewLevel(30, 30, 50, 104);
             }
         }
-        private void GameOver(string message)
+        private void LevelWin()
+        {
+            gameTimer.Stop(); // stop the game timer
+            MessageBox.Show("You Win, you collected all of the coins", "The Pac Man Game WPF MOO ICT");
+            levelNumber++;
+            score = 0;
+        }
+        
+        private void GameOver()
         {
             // inside the game over function we passing in a string to show the final message to the game
             gameTimer.Stop(); // stop the game timer
-            MessageBox.Show(message, "The Pac Man Game WPF MOO ICT"); // show a mesage box with the message that is passed in this function
+            MessageBox.Show("Ghosts got you, click ok to play again", "The Pac Man Game WPF MOO ICT"); // show a mesage box with the message that is passed in this function
             // when the player clicks ok on the message box
             // restart the application
             System.Diagnostics.Process.Start(Application.ResourceAssembly.Location);
