@@ -1,16 +1,10 @@
-﻿using System.IO;
-using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
-using System.Windows.Shapes;
-using WpfPacman.Enums;
-using WpfPacman.Objects;
-using static System.Formats.Asn1.AsnWriter;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace WpfPacman
 {
@@ -19,13 +13,49 @@ namespace WpfPacman
     /// </summary>
     public partial class MainWindow : Window
     {
-        private LevelBuilder levelBuilder;
+        private readonly LevelBuilder levelBuilder;
+        public bool goLeft, goRight, goDown, goUp;
+        public bool noLeft, noRight, noDown, noUp;
+        public int speed = 8;
+        public int ghostSpeed = 10;
+        public int ghostMoveStep = 160;
+        public int currentGhostStep;
+        public int score = 0;
+        private int levelNumber = 1;
+        private Level level;
+        private Rectangle pacman;
+        private readonly DispatcherTimer gameTimer = new DispatcherTimer();
+        public Rect pacmanHitBox;
 
         public MainWindow()
         {
             InitializeComponent();
             levelBuilder = new LevelBuilder();
-            levelBuilder.LevelSetUp(MyCanvas, pacman);
+            NewLevel();
+        }
+
+        private void NewLevel()
+        {
+            MyCanvas.Children.Clear();
+
+            level = levelBuilder.LevelSetUp(MyCanvas, levelNumber);
+            if (level is null)
+            {
+                GameOver(true);
+                return;
+            }
+
+            pacman = new()
+            {
+                Name = "pacman",
+                Height = level.CharacterHeight,
+                Width = level.CharacterWidth,
+                Fill = Brushes.Yellow
+            };
+            MyCanvas.Children.Add(pacman);
+            Canvas.SetLeft(pacman, level.PacmanLeft);
+            Canvas.SetTop(pacman, level.PacmanTop);
+
             GameSetUp();
         }
         private void GameSetUp()
@@ -211,25 +241,17 @@ namespace WpfPacman
         //         new Character() { Color = Enums.Color.Pink, Left = 173, Top = 404 },
         //         new Character() { Color = Enums.Color.Red, Left = 173, Top = 29}
         //        ],
-               
+
         //        CharacterHeight = 30,
         //        CharacterWidth = 30,
-               
+
         //    };
 
         //    string jsonLevel1 = JsonSerializer.Serialize(level1);
         //    File.WriteAllText("level1.json", jsonLevel1);
         //}
-        public bool goLeft, goRight, goDown, goUp;
-        public bool noLeft, noRight, noDown, noUp;
-        public int speed = 8;
-        public int ghostSpeed = 10;
-        public int ghostMoveStep = 160;
-        public int currentGhostStep;
-        public int score = 0;
-        DispatcherTimer gameTimer = new DispatcherTimer();
-        public Rect pacmanHitBox;
-        private void GameLoop( object sender, EventArgs e)
+
+        private void GameLoop(object sender, EventArgs e)
         {
             // this is the game loop event, this event will control all of the movements, outcome, collision and score for the game
             txtScore.Content = "Score: " + score; // show the scoreo to the txtscore label. 
@@ -337,10 +359,10 @@ namespace WpfPacman
                     if (pacmanHitBox.IntersectsWith(hitBox))
                     {
                         // if collision has happened, then end the game by calling the game over function and passing in the message
-                        GameOver("Ghosts got you, click ok to play again");
+                        GameOver(false);
                     }
                     // if there is a rectangle called orange guy in the game
-                    if (x.Name.ToString() == "orangeGuy")
+                    if (x.Name.ToString() == "orange")
                     {
                         // move that rectangle to towards the left of the screen
                         Canvas.SetLeft(x, Canvas.GetLeft(x) - ghostSpeed);
@@ -363,17 +385,29 @@ namespace WpfPacman
                 }
             }
             // if the player collected 85 coins in the game
-            if (score == 85)
+            if (score == 5)
             {
                 // show game over function with the you win message
-                GameOver("You Win, you collected all of the coins");
+                LevelWin();
+                NewLevel();
             }
         }
-        private void GameOver(string message)
+        private void LevelWin()
+        {
+            gameTimer.Stop(); // stop the game timer
+            MessageBox.Show("You Win, you collected all of the coins", "The Pac Man Game WPF MOO ICT");
+            levelNumber++;
+            score = 0;
+        }
+
+        private void GameOver(bool win)
         {
             // inside the game over function we passing in a string to show the final message to the game
             gameTimer.Stop(); // stop the game timer
-            MessageBox.Show(message, "The Pac Man Game WPF MOO ICT"); // show a mesage box with the message that is passed in this function
+            if (win)
+                MessageBox.Show("Congratulations, you've finished the game.", "The Pac Man Game WPF MOO ICT");
+            else
+                MessageBox.Show("Ghosts got you, click ok to play again", "The Pac Man Game WPF MOO ICT"); // show a mesage box with the message that is passed in this function
             // when the player clicks ok on the message box
             // restart the application
             System.Diagnostics.Process.Start(Application.ResourceAssembly.Location);
