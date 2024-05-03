@@ -16,10 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="AppInfo\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Resource Include="images\orange.jpg" />
     <Resource Include="images\pacman.jpg" />
     <Resource Include="images\pink.jpg" />

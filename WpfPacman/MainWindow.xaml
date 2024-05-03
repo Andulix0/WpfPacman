@@ -8,7 +8,6 @@
         Title="MainWindow" Height="600" Width="800" KeyDown="Window_KeyDown">
     <Grid>
         <Canvas Name="MyCanvas" Focusable="True" Background="Black">
-            <!--<Rectangle Name="pacman" Width="30" Height="30" Fill="Yellow" />-->
             <Label FontSize="20" Name="txtScore" Foreground="White" Content="Score: 0" />
         </Canvas>
     </Grid>
