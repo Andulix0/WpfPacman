@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="images\aqua.jpg" />
     <None Remove="images\orange.jpg" />
     <None Remove="images\pacman.jpg" />
     <None Remove="images\pink.jpg" />
@@ -20,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="images\aqua.jpg" />
     <Resource Include="images\orange.jpg" />
     <Resource Include="images\pacman.jpg" />
     <Resource Include="images\pink.jpg" />
