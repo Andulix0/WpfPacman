@@ -42,7 +42,10 @@ namespace WpfPacman
         private void NewLevel()
         {
             MyCanvas.Children.Clear();
-
+            speed = 8;
+            ghostSpeed = 10;
+            ghostMoveStep = 160;
+            currentGhostStep = ghostMoveStep;
             level = levelBuilder.LevelSetUp(MyCanvas, levelNumber);
             if (level is null)
             {
@@ -132,12 +135,13 @@ namespace WpfPacman
 
         private void serialize2()
         {
-            Level level2 = new Level()
+            Level level = new Level()
             {
                 Walls =
                 [new Wall() { Height = 20, Width = 578, Left = 142, Top = 70 },
-                    new Wall() { Height = 20, Width = 402, Left = 231, Top = 159 },
+                    new Wall() { Height = 20, Width = 402, Left = 231, Top = 287 },
                     new Wall() { Height = 20, Width = 124, Left = 142, Top = 339 },
+                    new Wall() { Height = 20, Width = 124, Left = 506, Top = 158 },
                     new Wall() { Height = 20, Width = 124, Left = 142, Top = 467 },
                     new Wall() { Height = 20, Width = 124, Left = 596, Top = 467 },
                     new Wall() { Height = 20, Width = 124, Left = 596, Top = 339 },
@@ -145,9 +149,10 @@ namespace WpfPacman
                     new Wall() { Height = 187, Width = 20, Left = 700, Top = 155 },
                     new Wall() { Height = 109, Width = 20, Left = 613, Top = 178 },
                     new Wall() { Height = 109, Width = 20, Left = 231, Top = 178 },
-                    new Wall() { Height = 82, Width = 20, Left = 142, Top = 485 },
-                    new Wall() { Height = 82, Width = 20, Left = 700, Top = 485 },
-                    new Wall() { Height = 82, Width = 76, Left = 395, Top = 487 }
+                    new Wall() { Height = 82, Width = 20, Left = 143, Top = 385 },
+                    new Wall() { Height = 82, Width = 20, Left = 421, Top = 492 },
+                    new Wall() { Height = 82, Width = 20, Left = 700, Top = 487 }
+
                 ],
                 WallColor = Enums.Color.Aqua,
                 WallStrokeThickness = 3,
@@ -201,7 +206,6 @@ namespace WpfPacman
                 new Coin() { Left = 634, Top = 134 },
                 new Coin() { Left = 574, Top = 134 },
                 new Coin() { Left = 187, Top = 404 },
-                new Coin() { Left = 143, Top = 404 },
                 new Coin() { Left = 261, Top = 404 },
                 new Coin() { Left = 224, Top = 404 },
                 new Coin() { Left = 361, Top = 404 },
@@ -244,8 +248,7 @@ namespace WpfPacman
                 Ghosts =
                 [new Character() { Color = Enums.Color.Orange, Left = 651, Top = 104 },
                     new Character() { Color = Enums.Color.Pink, Left = 173, Top = 404 },
-                    new Character() { Color = Enums.Color.Red, Left = 173, Top = 29 },
-                    new Character() { Color = Enums.Color.Aqua, Left = 256, Top = 210 }
+                    new Character() { Color = Enums.Color.Red, Left = 173, Top = 29 }
                 ],
 
                 CharacterHeight = 30,
@@ -253,8 +256,8 @@ namespace WpfPacman
 
             };
 
-            string jsonLevel2 = JsonSerializer.Serialize(level2);
-            File.WriteAllText("level2.json", jsonLevel2);
+            string jsonLevel = JsonSerializer.Serialize(level);
+            File.WriteAllText("level5.json", jsonLevel);
             
         }
 
@@ -414,11 +417,12 @@ namespace WpfPacman
             if (win)
                 MessageBox.Show("Congratulations, you've finished the game.");
             else
-                MessageBox.Show("Ghosts got you, click ok to play again"); // show a mesage box with the message that is passed in this function
+                MessageBox.Show("Ghosts got you"); // show a mesage box with the message that is passed in this function
             // when the player clicks ok on the message box
             // restart the application
-            System.Diagnostics.Process.Start(Application.ResourceAssembly.Location);
+           
             Application.Current.Shutdown();
+            
         }
 
 
