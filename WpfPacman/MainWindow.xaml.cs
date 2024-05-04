@@ -1,10 +1,14 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Text.Json;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using WpfPacman.Objects;
+
 
 namespace WpfPacman
 {
@@ -32,6 +36,7 @@ namespace WpfPacman
             InitializeComponent();
             levelBuilder = new LevelBuilder();
             NewLevel();
+            serialize2();
         }
 
         private void NewLevel()
@@ -125,131 +130,49 @@ namespace WpfPacman
             }
         }
 
-        //private void Button_Click(object sender, RoutedEventArgs e)
-        //{
-        //    Level level1 = new Level()
-        //    {
-        //        Walls =
-        //        [new Wall() { Height = 20, Width = 578, Left = 142, Top = 70 },
-        //            new Wall() { Height = 20, Width = 402, Left = 231, Top = 159 },
-        //            new Wall() { Height = 20, Width = 124, Left = 142, Top = 339 },
-        //            new Wall() { Height = 20, Width = 124, Left = 142, Top = 467 },
-        //            new Wall() { Height = 20, Width = 124, Left = 596, Top = 467 },
-        //            new Wall() { Height = 20, Width = 124, Left = 596, Top = 339 },
-        //            new Wall() { Height = 187, Width = 20, Left = 142, Top = 155 },
-        //            new Wall() { Height = 187, Width = 20, Left = 700, Top = 155 },
-        //            new Wall() { Height = 109, Width = 20, Left = 613, Top = 178 },
-        //            new Wall() { Height = 109, Width = 20, Left = 231, Top = 178 },
-        //            new Wall() { Height = 82, Width = 20, Left = 142, Top = 485 },
-        //            new Wall() { Height = 82, Width = 20, Left = 700, Top = 485 },
-        //            new Wall() { Height = 82, Width = 76, Left = 395, Top = 487 }
-        //        ],
-        //        WallColor = Enums.Color.Aqua,
-        //        WallStrokeThickness = 3,
-        //        Coins =
-        //        [new Coin() { Left = 204, Top = 134 },
-        //            new Coin() { Left = 160, Top = 134 },
-        //            new Coin() { Left = 278, Top = 134 },
-        //            new Coin() { Left = 241, Top = 134 },
-        //            new Coin() { Left = 378, Top = 134 },
-        //            new Coin() { Left = 325, Top = 134 },
-        //            new Coin() { Left = 482, Top = 134 },
-        //            new Coin() { Left = 421, Top = 134 },
-        //            new Coin() { Left = 266, Top = 248 },
-        //            new Coin() { Left = 266, Top = 200 },
-        //            new Coin() { Left = 298, Top = 248 },
-        //            new Coin() { Left = 298, Top = 200 },
-        //            new Coin() { Left = 325, Top = 248 },
-        //            new Coin() { Left = 325, Top = 200 },
-        //            new Coin() { Left = 357, Top = 248 },
-        //            new Coin() { Left = 357, Top = 200 },
-        //            new Coin() { Left = 383, Top = 248 },
-        //            new Coin() { Left = 383, Top = 200 },
-        //            new Coin() { Left = 410, Top = 248 },
-        //            new Coin() { Left = 410, Top = 200 },
-        //            new Coin() { Left = 437, Top = 248 },
-        //            new Coin() { Left = 437, Top = 200 },
-        //            new Coin() { Left = 469, Top = 248 },
-        //            new Coin() { Left = 469, Top = 200 },
-        //            new Coin() { Left = 497, Top = 248 },
-        //            new Coin() { Left = 497, Top = 200 },
-        //            new Coin() { Left = 529, Top = 248 },
-        //            new Coin() { Left = 529, Top = 200 },
-        //            new Coin() { Left = 556, Top = 248 },
-        //            new Coin() { Left = 556, Top = 200 },
-        //            new Coin() { Left = 588, Top = 248 },
-        //            new Coin() { Left = 588, Top = 200 },
-        //            new Coin() { Left = 187, Top = 49 },
-        //            new Coin() { Left = 143, Top = 49 },
-        //            new Coin() { Left = 261, Top = 49 },
-        //            new Coin() { Left = 224, Top = 49 },
-        //            new Coin() { Left = 361, Top = 49 },
-        //            new Coin() { Left = 308, Top = 49 },
-        //            new Coin() { Left = 465, Top = 49 },
-        //            new Coin() { Left = 404, Top = 49 },
-        //            new Coin() { Left = 557, Top = 49 },
-        //            new Coin() { Left = 520, Top = 49 },
-        //            new Coin() { Left = 657, Top = 49 },
-        //            new Coin() { Left = 604, Top = 49 },
-        //            new Coin() { Left = 700, Top = 49 },
-        //            new Coin() { Left = 530, Top = 134 },
-        //            new Coin() { Left = 634, Top = 134 },
-        //            new Coin() { Left = 574, Top = 134 },
-        //            new Coin() { Left = 187, Top = 404 },
-        //            new Coin() { Left = 143, Top = 404 },
-        //            new Coin() { Left = 261, Top = 404 },
-        //            new Coin() { Left = 224, Top = 404 },
-        //            new Coin() { Left = 361, Top = 404 },
-        //            new Coin() { Left = 308, Top = 404 },
-        //            new Coin() { Left = 465, Top = 404 },
-        //            new Coin() { Left = 404, Top = 404 },
-        //            new Coin() { Left = 557, Top = 404 },
-        //            new Coin() { Left = 520, Top = 404 },
-        //            new Coin() { Left = 657, Top = 404 },
-        //            new Coin() { Left = 604, Top = 404 },
-        //            new Coin() { Left = 700, Top = 404 },
-        //            new Coin() { Left = 504, Top = 544 },
-        //            new Coin() { Left = 504, Top = 510 },
-        //            new Coin() { Left = 531, Top = 544 },
-        //            new Coin() { Left = 531, Top = 510 },
-        //            new Coin() { Left = 563, Top = 544 },
-        //            new Coin() { Left = 563, Top = 510 },
-        //            new Coin() { Left = 592, Top = 544 },
-        //            new Coin() { Left = 592, Top = 510 },
-        //            new Coin() { Left = 619, Top = 544 },
-        //            new Coin() { Left = 619, Top = 510 },
-        //            new Coin() { Left = 651, Top = 544 },
-        //            new Coin() { Left = 651, Top = 510 },
-        //            new Coin() { Left = 204, Top = 544 },
-        //            new Coin() { Left = 204, Top = 510 },
-        //            new Coin() { Left = 230, Top = 544 },
-        //            new Coin() { Left = 230, Top = 510 },
-        //            new Coin() { Left = 262, Top = 544 },
-        //            new Coin() { Left = 262, Top = 510 },
-        //            new Coin() { Left = 292, Top = 544 },
-        //            new Coin() { Left = 292, Top = 510 },
-        //            new Coin() { Left = 318, Top = 544 },
-        //            new Coin() { Left = 318, Top = 510 },
-        //            new Coin() { Left = 350, Top = 544 },
-        //            new Coin() { Left = 350, Top = 510 }
-        //        ],
-        //        CoinColor = Enums.Color.Gold,
-        //        CoinHeight = 10,
-        //        CoinWidth = 10,
-        //        Ghosts =
-        //        [new Character() { Color = Enums.Color.Orange, Left = 651, Top = 104 },
-        //         new Character() { Color = Enums.Color.Pink, Left = 173, Top = 404 },
-        //         new Character() { Color = Enums.Color.Red, Left = 173, Top = 29}
-        //        ],
+        private void serialize2()
+        {
+            Level level2 = new Level()
+            {
+                Walls =
+                [new Wall() { Height = 20, Width = 578, Left = 142, Top = 70 },
+                   
+                ],
+                WallColor = Enums.Color.Aqua,
+                WallStrokeThickness = 3,
+                Coins =
+                [new Coin() { Left = 204, Top = 134 },
+                    new Coin() { Left = 160, Top = 134 },
+                    new Coin() { Left = 278, Top = 134 },
+                  
+                    new Coin() { Left = 230, Top = 510 },
+                    new Coin() { Left = 262, Top = 544 },
+                    new Coin() { Left = 262, Top = 510 },
+                    new Coin() { Left = 292, Top = 544 },
+                    new Coin() { Left = 292, Top = 510 },
+                    new Coin() { Left = 318, Top = 544 },
+                    new Coin() { Left = 318, Top = 510 },
+                    new Coin() { Left = 350, Top = 544 },
+                    new Coin() { Left = 350, Top = 510 }
+                ],
+                CoinColor = Enums.Color.Gold,
+                CoinHeight = 10,
+                CoinWidth = 10,
+                Ghosts =
+                [new Character() { Color = Enums.Color.Orange, Left = 651, Top = 104 },
+                    new Character() { Color = Enums.Color.Pink, Left = 173, Top = 404 },
+                    new Character() { Color = Enums.Color.Red, Left = 173, Top = 29 }
+                ],
 
-        //        CharacterHeight = 30,
-        //        CharacterWidth = 30,
+                CharacterHeight = 30,
+                CharacterWidth = 30,
 
-        //    };
+            };
 
-        //    string jsonLevel1 = JsonSerializer.Serialize(level1);
-        //    File.WriteAllText("level1.json", jsonLevel1);
-        //}
+            string jsonLevel2 = JsonSerializer.Serialize(level2);
+            File.WriteAllText("level2.json", jsonLevel2);
+            
+        }
 
         private void GameLoop(object sender, EventArgs e)
         {
@@ -395,7 +318,7 @@ namespace WpfPacman
         private void LevelWin()
         {
             gameTimer.Stop(); // stop the game timer
-            MessageBox.Show("You Win, you collected all of the coins", "The Pac Man Game WPF MOO ICT");
+            MessageBox.Show("You Win, you collected all of the coins");
             levelNumber++;
             score = 0;
         }
@@ -405,17 +328,17 @@ namespace WpfPacman
             // inside the game over function we passing in a string to show the final message to the game
             gameTimer.Stop(); // stop the game timer
             if (win)
-                MessageBox.Show("Congratulations, you've finished the game.", "The Pac Man Game WPF MOO ICT");
+                MessageBox.Show("Congratulations, you've finished the game.");
             else
-                MessageBox.Show("Ghosts got you, click ok to play again", "The Pac Man Game WPF MOO ICT"); // show a mesage box with the message that is passed in this function
+                MessageBox.Show("Ghosts got you, click ok to play again"); // show a mesage box with the message that is passed in this function
             // when the player clicks ok on the message box
             // restart the application
             System.Diagnostics.Process.Start(Application.ResourceAssembly.Location);
             Application.Current.Shutdown();
         }
+
+
+
     }
-
-
-
     // zde pouze vytvářet instance tříd a volat metody - co nejméně kódu
 }
