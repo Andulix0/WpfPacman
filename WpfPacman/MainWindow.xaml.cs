@@ -240,7 +240,7 @@ namespace WpfPacman
                 }
             }
 
-            if (score == 5)
+            if (score == level.Coins.Count)
             {
                 LevelWin();
                 NewLevel();
